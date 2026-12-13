@@ -134,11 +134,10 @@ class TestServerlessClientIntegrationAuth:
     def test_client_logout_not_logged_local(self):
         # arrange
         correct_login = "someLogin"
-        correct_password = "somePassword"
         session_id = 1
         client = Client(self.auth_source, self.data_source)
         a = Account(correct_login)  # white box :(
-        a.activeSession = session_id
+        a.active_session = session_id
         a.init_data_storage(self.data_source)
 
         # act
