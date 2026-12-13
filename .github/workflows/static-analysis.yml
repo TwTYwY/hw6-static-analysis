@@ -1,0 +1,69 @@
+name: Static analysis and tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHECK_REPORT: artifacts/static-analysis.md
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements-analysis.txt
+
+      - name: Black
+        run: python scripts/log_step.py "$CHECK_REPORT" Black black --check --diff src
+
+      - name: Flake8
+        run: python scripts/log_step.py "$CHECK_REPORT" Flake8 flake8 src --extend-ignore=CCR001
+
+      - name: Cognitive complexity
+        run: >-
+          python scripts/log_step.py "$CHECK_REPORT" "Flake8 CCR001"
+          flake8 src --select=CCR001 --max-cognitive-complexity=7
+
+      - name: Pyrefly
+        run: python scripts/log_step.py "$CHECK_REPORT" Pyrefly pyrefly check --config pyrefly.toml
+
+      - name: Vulture
+        run: python scripts/log_step.py "$CHECK_REPORT" Vulture vulture src vulture_whitelist.py
+
+      - name: Bandit
+        run: python scripts/log_step.py "$CHECK_REPORT" Bandit bandit -r src
+
+      - name: pytest
+        run: python scripts/log_step.py "$CHECK_REPORT" pytest python -m pytest
+
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f "$CHECK_REPORT" ]; then
+            cat "$CHECK_REPORT" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload check logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: artifacts/static-analysis.md
+          if-no-files-found: warn
