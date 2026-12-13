@@ -16,14 +16,14 @@ def _available_port():
         return listener.getsockname()[1]
 
 
-def _wait_port(process, port, log_path):
+def _wait_server(process, port, log_path):
     deadline = time.monotonic() + 12
+    ready = f"Server is running on http://localhost:{port}"
     while time.monotonic() < deadline and process.poll() is None:
-        try:
-            with socket.create_connection(("127.0.0.1", port), timeout=0.3):
-                return
-        except OSError:
-            time.sleep(0.1)
+        output = log_path.read_text(encoding="utf-8", errors="replace")
+        if ready in output.splitlines():
+            return
+        time.sleep(0.1)
     output = log_path.read_text(encoding="utf-8", errors="replace")
     raise RuntimeError(f"Java server did not start on port {port}\n{output}")
 
@@ -60,7 +60,7 @@ class TestServerClientSystem:
                 text=True,
             )
             try:
-                _wait_port(process, port, log_path)
+                _wait_server(process, port, log_path)
                 yield f"http://127.0.0.1:{port}"
             finally:
                 _stop_server(process)
