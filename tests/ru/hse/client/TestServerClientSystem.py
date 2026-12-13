@@ -67,7 +67,7 @@ class TestServerClientSystem:
 
     def test_client_register_success(self, server_for_tests):
         client = Client(server_for_tests, None)
-        login = f"loginRegisterCorrect_{uuid4().hex}"
+        login = f"register_{uuid4().hex}"
 
         account = client.register(login, "somePassword")
 
@@ -77,7 +77,7 @@ class TestServerClientSystem:
 
     def test_client_login_success(self, server_for_tests):
         client = Client(server_for_tests, None)
-        login = f"loginCorrectForRelogin_{uuid4().hex}"
+        login = f"relogin_{uuid4().hex}"
         account = client.register(login, "somePassword")
         client.logout(account)
 
