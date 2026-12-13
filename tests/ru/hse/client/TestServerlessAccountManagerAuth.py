@@ -199,9 +199,6 @@ class TestServerlessAccountManagerAuth:
 
 
     def test_account_manager_init_null_argument_first(self):
-        # arrange
-        manager = None
-
         # act
         with pytest.raises(OperationException) as excinfo:
             AccountManager(None, self.data_source)
