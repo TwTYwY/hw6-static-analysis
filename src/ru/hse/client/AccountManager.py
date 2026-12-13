@@ -94,8 +94,6 @@ class AccountManager:
 
     def call_register(self, login: str, password: str) -> OperationResponse:
         response = self._authorization_source().register(login, password)
-        if response.code == OperationResponse.SUCCEED and response.body == 0:
-            return OperationResponse(OperationResponse.INCORRECT_RESPONSE, response)
         return self._session_response(
             login,
             response,
@@ -136,7 +134,7 @@ class AccountManager:
 
     def call_logout(self, account: Account) -> OperationResponse:
         session = account.get_active_session()
-        if not session:
+        if session is None:
             return OperationResponse(OperationResponse.NOT_LOGGED)
         response = self._authorization_source().logout(account.get_login(), session)
         if response.code in (
